@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond The Code | A Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #00ff41;
+    --dark-green: #008f11;
+    --bg: #0d0d0d;
+    --surface: #111;
+    --surface2: #161616;
+    --text: #e8e8e0;
+    --muted: #888;
+    --accent: #00ff41;
+    --border: rgba(0,255,65,0.15);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Matrix rain canvas */
+  #matrix-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .site-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--green); }
+
+  /* HERO */
+  .hero {
+    padding: 6rem 0 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--green);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    color: var(--green);
+    font-style: italic;
+  }
+
+  .hero-desc {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.2rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* FEATURED POST */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3rem 0 1.5rem;
+  }
+
+  .featured-post {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding: 2rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .featured-post .post-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .featured-post h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  .featured-post p {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+  .read-more {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    text-decoration: none;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: gap 0.2s;
+  }
+
+  .read-more:hover { gap: 0.75rem; }
+  .read-more::after { content: '→'; }
+
+  .featured-visual {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    min-height: 280px;
+  }
+
+  .featured-visual-inner {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--dark-green);
+    line-height: 1.4;
+    padding: 1.5rem;
+    word-break: break-all;
+    overflow: hidden;
+    position: absolute;
+    inset: 0;
+  }
+
+  .featured-visual-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13,13,13,0.6);
+  }
+
+  .pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.3rem 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(0,255,65,0.05);
+  }
+
+  /* POST GRID */
+  .post-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    padding-bottom: 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-card {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .post-card .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .post-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .post-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-weight: 300;
+  }
+
+  .post-card .date {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: rgba(136,136,136,0.5);
+    letter-spacing: 0.1em;
+  }
+
+  /* QUOTE */
+  .quote-section {
+    padding: 4rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-style: italic;
+    color: var(--text);
+    line-height: 1.5;
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+  }
+
+  blockquote::before {
+    content: '"';
+    color: var(--green);
+    font-size: 4rem;
+    line-height: 0;
+    vertical-align: -1rem;
+    margin-right: 0.25rem;
+  }
+
+  cite {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: rgba(136,136,136,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-subscribe {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .footer-subscribe input {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.5rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    letter-spacing: 0.05em;
+    outline: none;
+    width: 200px;
+  }
+
+  .footer-subscribe input::placeholder { color: rgba(136,136,136,0.4); }
+  .footer-subscribe input:focus { border-color: rgba(0,255,65,0.4); }
+
+  .footer-subscribe button {
+    background: var(--green);
+    border: none;
+    border-radius: 2px;
+    padding: 0.5rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #000;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .footer-subscribe button:hover { opacity: 0.85; }
+
+  @media (max-width: 640px) {
+    .featured-post { grid-template-columns: 1fr; }
+    .post-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.5rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div class="site-wrap">
+
+  <nav>
+    <span class="nav-logo">Beyond The Code</span>
+    <ul class="nav-links">
+      <li><a href="#">Essays</a></li>
+      <li><a href="#">Cinema</a></li>
+      <li><a href="#">Philosophy</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Est. 2025 · Film & Ideas</div>
+    <h1>The <em>real</em><br>world is a<br>question.</h1>
+    <p class="hero-desc">Essays on cinema, consciousness, and the ideas that make us wonder if we're living inside a very elaborate dream.</p>
+  </section>
+
+  <p class="section-label">Featured</p>
+
+  <div class="featured-post">
+    <div>
+      <div class="post-meta">Philosophy · 12 min read</div>
+      <h2>What if the Matrix was right all along?</h2>
+      <p>Descartes asked us to doubt everything. The Wachowskis made us watch it happen in bullet-time. Twenty-five years later, the simulation hypothesis is taken seriously by some of the sharpest minds in physics.</p>
+      <a href="#" class="read-more">Read the essay</a>
+    </div>
+    <div class="featured-visual" aria-hidden="true">
+      <div class="featured-visual-inner" id="code-rain-text"></div>
+      <div class="featured-visual-overlay">
+        <div class="pill">Featured Essay</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label">Recent Posts</p>
+
+  <div class="post-grid">
+    <div class="post-card">
+      <span class="tag">Cinema</span>
+      <h3>Neo's choice and the burden of free will</h3>
+      <p>The red pill is easy. What comes after is the hard part — and that's where the real philosophy begins.</p>
+      <span class="date">May 2025</span>
+    </div>
+    <div class="post-card">
+      <span class="tag">Philosophy</span>
+      <h3>Baudrillard and the desert of the real</h3>
+      <p>The Wachowskis hid a book inside the film. One French philosopher didn't think they understood it. He was kind of right.</p>
+      <span class="date">April 2025</span>
+    </div>
+    <div class="post-card">
+      <span class="tag">Analysis</span>
+      <h3>Why Agent Smith is the most honest character in the trilogy</h3>
+      <p>He hates everything and says so directly. In a world of illusions, there's something almost admirable about that.</p>
+      <span class="date">March 2025</span>
+    </div>
+  </div>
+
+  <div class="quote-section">
+    <blockquote>
+      You take the blue pill, the story ends. You take the red pill, you stay in Wonderland.
+    </blockquote>
+    <cite>— Morpheus, The Matrix (1999)</cite>
+  </div>
+
+  <footer>
+    <p>© 2025 Beyond The Code. All rights reserved.</p>
+    <div class="footer-subscribe">
+      <input type="email" placeholder="your@email.com" />
+      <button>Subscribe</button>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+const cols = Math.floor(window.innerWidth / 16);
+const drops = Array(cols).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(13,13,13,0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#00ff41';
+  ctx.font = '14px monospace';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * 16, y * 16);
+    if (y * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 50);
+
+const codeEl = document.getElementById('code-rain-text');
+const matrixChars = '01アイウエオカキクケコ'.split('');
+function randomCodeBlock() {
+  return Array.from({length: 300}, () => matrixChars[Math.floor(Math.random() * matrixChars.length)]).join('');
+}
+setInterval(() => { codeEl.textContent = randomCodeBlock(); }, 120);
+</script>
+
+</body>
+</html>
